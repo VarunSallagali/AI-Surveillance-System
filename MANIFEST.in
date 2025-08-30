@@ -1,0 +1,72 @@
+# MANIFEST.in for AI Surveillance System
+# This file specifies which files to include in the package distribution
+
+# Include README and documentation
+include README.md
+include LICENSE
+include CHANGELOG.md
+include CONTRIBUTING.md
+include CODE_OF_CONDUCT.md
+
+# Include requirements files
+include requirements.txt
+include requirements-dev.txt
+
+# Include configuration files
+include config/*.yaml
+include config/*.yml
+
+# Include source code
+recursive-include src *.py
+recursive-include src *.html
+recursive-include src *.css
+recursive-include src *.js
+
+# Include test files
+recursive-include tests *.py
+
+# Include notebook examples
+recursive-include notebooks *.ipynb
+
+# Include setup files
+include setup.py
+include pyproject.toml
+
+# Exclude large files and models
+exclude *.pt
+exclude *.pth
+exclude *.onnx
+exclude *.avi
+exclude *.mp4
+exclude *.mov
+exclude *.mkv
+exclude *.db
+exclude *.sqlite
+exclude *.sqlite3
+
+# Exclude development artifacts
+exclude __pycache__
+exclude *.pyc
+exclude *.pyo
+exclude .pytest_cache
+exclude .coverage
+exclude htmlcov
+exclude .tox
+exclude .nox
+
+# Exclude environment files
+exclude .env
+exclude .venv
+exclude venv
+exclude env
+
+# Exclude IDE files
+exclude .vscode
+exclude .idea
+exclude *.swp
+exclude *.swo
+
+# Exclude OS files
+exclude .DS_Store
+exclude Thumbs.db
+exclude *.lnk

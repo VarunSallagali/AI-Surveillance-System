@@ -1,0 +1,39 @@
+# Model Configuration for AI Surveillance System
+
+# YOLO Model Settings
+yolo:
+  model_name: "yolov8n.pt"  # Model size: n(nano), s(small), m(medium), l(large), x(xlarge)
+  confidence_threshold: 0.5  # Minimum confidence for detection
+  iou_threshold: 0.5         # Non-maximum suppression threshold
+  max_detections: 100        # Maximum number of detections per frame
+  
+# Object Classes to Detect
+classes:
+  person: true               # Detect people
+  car: true                  # Detect vehicles
+  truck: true                # Detect trucks
+  bus: true                  # Detect buses
+  motorcycle: true           # Detect motorcycles
+  bicycle: true              # Detect bicycles
+  suitcase: true             # Detect luggage
+  backpack: true             # Detect backpacks
+  handbag: true              # Detect handbags
+  teddy_bear: true           # Detect stuffed animals
+  
+# Model Performance Settings
+performance:
+  device: "auto"             # Device: auto, cpu, 0, 1, 2... (GPU indices)
+  half_precision: true       # Use half precision for faster inference
+  optimize: true             # Enable model optimization
+  
+# Inference Settings
+inference:
+  batch_size: 1              # Batch size for processing
+  input_size: [640, 640]     # Input resolution [width, height]
+  stride: 32                 # Model stride
+  
+# Post-processing
+post_processing:
+  nms: true                  # Enable non-maximum suppression
+  agnostic_nms: false        # Class-agnostic NMS
+  max_det: 300               # Maximum detections after NMS

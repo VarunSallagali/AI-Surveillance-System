@@ -1,0 +1,26 @@
+model:
+  name: yolov8n.pt
+  confidence_threshold: 0.5
+  iou_threshold: 0.5
+
+anomaly_detection:
+  loitering_time_threshold: 10
+  abandonment_time_threshold: 300
+  unusual_movement_threshold: 2.0
+
+dashboard:
+  host: localhost
+  port: 5000
+  debug: true
+
+video:
+  source: 0
+  width: 640
+  height: 480
+  fps: 30
+  use_dataset: false  # Set to true to use dataset by default
+
+dataset:
+  path: data/datasets/avenue
+  default_mode: testing
+  default_video_index: 0

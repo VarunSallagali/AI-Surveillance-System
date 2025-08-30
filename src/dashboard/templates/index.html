@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>AI Surveillance System</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 0; padding: 20px; background-color: #f5f5f5; }
+        .container { display: flex; max-width: 1400px; margin: 0 auto; }
+        .video-container, .alerts-container, .status-container, .dataset-controls { 
+            background: white; padding: 15px; border-radius: 8px; 
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1); margin-bottom: 20px;
+        }
+        .alerts-container { flex: 1; margin-left: 20px; }
+        .video-container { flex: 2; }
+        .alert { padding: 10px; margin-bottom: 10px; border-radius: 5px; }
+        .loitering { background-color: #fff3cd; border-left: 4px solid #ffc107; }
+        .unusual-movement { background-color: #f8d7da; border-left: 4px solid #dc3545; }
+        .abandoned-object { background-color: #d4edda; border-left: 4px solid #28a745; }
+        h1 { color: #333; text-align: center; }
+        h2 { color: #444; margin-top: 0; }
+        .status-item { display: inline-block; margin-right: 20px; padding: 10px; background: #f8f9fa; border-radius: 5px; }
+        .status-value { font-weight: bold; }
+        #video { width: 100%; border-radius: 5px; }
+        .controls { margin-top: 15px; }
+        button { padding: 8px 15px; margin-right: 10px; background: #007bff; color: white; border: none; border-radius: 4px; cursor: pointer; }
+        button:hover { background: #0069d9; }
+        button.stop { background: #dc3545; }
+        button.stop:hover { background: #c82333; }
+    </style>
+</head>
+<body>
+    <h1>AI-Powered Surveillance System</h1>
+    
+    <div class="status-container">
+        <h2>System Status</h2>
+        <div class="status-item">Running: <span id="status-running" class="status-value">No</span></div>
+        <div class="status-item">FPS: <span id="status-fps" class="status-value">0</span></div>
+        <div class="status-item">Objects Detected: <span id="status-objects" class="status-value">0</span></div>
+        <div class="status-item">Total Alerts: <span id="status-alerts" class="status-value">0</span></div>
+        
+        <div class="controls">
+            <button id="start-btn">Start Detection</button>
+            <button id="stop-btn" class="stop">Stop Detection</button>
+        </div>
+    </div>
+    
+    <div class="container">
+        <div class="video-container">
+            <h2>Live Feed</h2>
+            <img id="video" src="{{ url_for('video_feed') }}">
+        </div>
+        <div class="alerts-container">
+            <h2>Recent Alerts</h2>
+            <div id="alerts">
+                {% for alert in alerts %}
+                <div class="alert {{ alert.type.lower().replace(' ', '-') }}">
+                    <strong>{{ alert.type }}</strong><br>
+                    {{ alert.message }}<br>
+                    <small>{{ alert.timestamp }}</small>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Dataset Controls -->
+    <div class="dataset-controls">
+        <h2>Dataset Controls</h2>
+        <div class="controls">
+            <button id="switch-dataset-btn" class="dataset">Use Avenue Dataset</button>
+            <button id="switch-webcam-btn">Use Webcam</button>
+            <select id="dataset-video-select">
+                <option value="">Select Video</option>
+            </select>
+            <select id="dataset-mode-select">
+                <option value="testing">Testing Videos</option>
+                <option value="training">Training Videos</option>
+            </select>
+        </div>
+        <div id="dataset-info" class="dataset-info">
+            <p><strong>Current Video:</strong> <span id="current-video-name">None</span></p>
+            <p><strong>Progress:</strong> <span id="current-frame">0</span> / <span id="total-frames">0</span></p>
+            <p><strong>Mode:</strong> <span id="dataset-mode">None</span></p>
+        </div>
+    </div>
+
+    <script src="https://cdn.socket.io/4.5.0/socket.io.min.js"></script>
+    <script>
+        const socket = io();
+
+        // Status update
+        socket.on('status_update', function(status) {
+            document.getElementById('status-running').textContent = status.is_running ? 'Yes' : 'No';
+            document.getElementById('status-fps').textContent = status.fps;
+            document.getElementById('status-objects').textContent = status.objects_detected;
+            document.getElementById('status-alerts').textContent = status.alerts_count;
+        });
+
+        // Alerts
+        socket.on('new_alert', function(alert) {
+            const alertClass = alert.type.toLowerCase().replace(' ', '-');
+            const alertElement = document.createElement('div');
+            alertElement.className = `alert ${alertClass}`;
+            alertElement.innerHTML = `
+                <strong>${alert.type}</strong><br>
+                ${alert.message}<br>
+                <small>${alert.timestamp}</small>
+            `;
+            const alertsContainer = document.getElementById('alerts');
+            alertsContainer.insertBefore(alertElement, alertsContainer.firstChild);
+
+            if (alertsContainer.children.length > 20) {
+                alertsContainer.removeChild(alertsContainer.lastChild);
+            }
+
+            document.getElementById('status-alerts').textContent = 
+                parseInt(document.getElementById('status-alerts').textContent) + 1;
+        });
+
+        // Control buttons
+        document.getElementById('start-btn').addEventListener('click', () => fetch('/start', { method: 'POST' }));
+        document.getElementById('stop-btn').addEventListener('click', () => fetch('/stop', { method: 'POST' }));
+
+        // Dataset functions
+        document.addEventListener('DOMContentLoaded', loadAvailableDatasets);
+
+        function loadAvailableDatasets() {
+            fetch('/available_datasets')
+                .then(response => response.json())
+                .then(data => {
+                    const videoSelect = document.getElementById('dataset-video-select');
+                    videoSelect.innerHTML = '<option value="">Select Video</option>';
+
+                    data.testing_videos.forEach(video => {
+                        const option = document.createElement('option');
+                        option.value = video.index;
+                        option.textContent = `${video.name} (${video.frame_count} frames)`;
+                        option.dataset.mode = 'testing';
+                        videoSelect.appendChild(option);
+                    });
+
+                    data.training_videos.forEach(video => {
+                        const option = document.createElement('option');
+                        option.value = video.index;
+                        option.textContent = `${video.name} (${video.frame_count} frames)`;
+                        option.dataset.mode = 'training';
+                        videoSelect.appendChild(option);
+                    });
+                });
+        }
+
+        document.getElementById('dataset-video-select').addEventListener('change', function() {
+            const videoIndex = this.value;
+            const mode = this.options[this.selectedIndex].dataset.mode;
+            if (videoIndex) {
+                fetch('/switch_to_dataset', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ video_index: parseInt(videoIndex), mode: mode })
+                })
+                .then(res => res.json())
+                .then(data => alert(data.success ? 'Switched to dataset video: ' + videoIndex : 'Error: ' + data.message));
+            }
+        });
+
+        document.getElementById('switch-dataset-btn').addEventListener('click', () => {
+            const videoSelect = document.getElementById('dataset-video-select');
+            if (videoSelect.value) {
+                videoSelect.dispatchEvent(new Event('change'));
+            } else {
+                alert('Please select a video first');
+            }
+        });
+
+        document.getElementById('switch-webcam-btn').addEventListener('click', () => {
+            fetch('/switch_to_webcam', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ source: 0 })
+            })
+            .then(res => res.json())
+            .then(data => alert(data.success ? 'Switched to webcam' : 'Error: ' + data.message));
+        });
+
+        socket.on('dataset_update', function(data) {
+            document.getElementById('current-video-name').textContent = data.video_name;
+            document.getElementById('current-frame').textContent = data.current_frame;
+            document.getElementById('total-frames').textContent = data.total_frames;
+            document.getElementById('dataset-mode').textContent = data.mode;
+        });
+    </script>
+</body>
+</html>
