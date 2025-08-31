@@ -1,51 +1,32 @@
-# 🚀 AI Surveillance System
+# AI Surveillance System
 
-A comprehensive real-time AI-powered surveillance system that detects anomalies, tracks objects, and provides a modern web dashboard for monitoring and alert management.
+A comprehensive AI-powered surveillance system that uses computer vision for object detection and anomaly detection in real-time video streams.
 
-## ✨ Features
+## 🚀 Features
 
-- **Real-time Object Detection**: YOLOv8-based detection with configurable confidence thresholds
-- **Multi-Object Tracking**: Advanced tracking algorithms for persistent object identification
-- **Anomaly Detection**: 
-  - Loitering detection with time-based thresholds
-  - Object abandonment detection
-  - Unusual movement pattern recognition
-- **Web Dashboard**: Modern Flask-based interface with real-time updates
-- **Multiple Input Sources**: Webcam, video files, and dataset support
-- **Alert Management**: SQLite database for storing and managing security alerts
-- **Configurable System**: YAML-based configuration for easy customization
+- **Real-time Object Detection**: Using YOLOv8 for accurate object recognition
+- **Multi-Object Tracking**: Persistent tracking across video frames
+- **Advanced Anomaly Detection**:
+  - Loitering detection with configurable time and distance thresholds
+  - Object abandonment detection for suspicious items
+  - Unusual movement pattern detection
+- **Web Dashboard**: Real-time monitoring interface with WebSocket updates
+- **Configurable Parameters**: Easy adjustment of detection thresholds and model settings
+- **Performance Optimized**: Efficient processing for real-time applications
 
-## 🏗️ Architecture
-
-```
-AI-Surveillance-System/
-├── src/                    # Core source code
-│   ├── detection/         # Object detection and tracking
-│   ├── anomalies/         # Anomaly detection algorithms
-│   ├── dashboard/         # Web interface and API
-│   └── utils/            # Utility functions and helpers
-├── config/                # Configuration files
-├── data/                  # Data storage and datasets
-├── tests/                 # Test suite
-├── notebooks/             # Jupyter notebooks for development
-└── requirements.txt       # Python dependencies
-```
-
-## 🚀 Quick Start
-
-### Prerequisites
+## 📋 Requirements
 
 - Python 3.8+
-- Webcam or video input source
-- 4GB+ RAM (8GB+ recommended)
-- CUDA-compatible GPU (optional, for faster inference)
+- OpenCV 4.7+
+- PyTorch 1.13+
+- CUDA support (optional, for GPU acceleration)
 
-### Installation
+## 🛠️ Installation
 
 1. **Clone the repository**
    ```bash
-   git clone https://github.com/yourusername/ai-surveillance-system.git
-   cd ai-surveillance-system
+   git clone <repository-url>
+   cd AI-Surveillance-System
    ```
 
 2. **Install dependencies**
@@ -53,147 +34,104 @@ AI-Surveillance-System/
    pip install -r requirements.txt
    ```
 
-3. **Download YOLO model** (if not included)
-   ```bash
-   # The system will auto-download yolov8n.pt on first run
-   # Or manually download from: https://github.com/ultralytics/ultralytics
-   ```
+3. **Download YOLOv8 model weights**
+   - Models will be downloaded automatically on first run
+   - Supported models: yolov8n.pt, yolov8s.pt, yolov8m.pt, yolov8l.pt, yolov8x.pt
 
-4. **Run the system**
-   ```bash
-   python run.py
-   ```
+## 🚀 Usage
 
-5. **Access the dashboard**
-   - Open your browser and go to: `http://localhost:5000`
-   - The system will automatically start detection when the dashboard loads
-
-## 📖 Usage
-
-### Basic Operation
-
-1. **Start the system**: Run `python run.py`
-2. **Access dashboard**: Navigate to `http://localhost:5000`
-3. **View live feed**: Real-time video processing begins automatically
-4. **Monitor alerts**: Check the alerts panel for detected anomalies
-5. **Adjust settings**: Modify configuration in `config/config.yaml`
+### Quick Start
+```bash
+python run.py
+```
 
 ### Configuration
-
-The system is highly configurable through YAML files:
-
-- **`config/config.yaml`**: Main system configuration
-- **`config/model_config.yaml`**: YOLO model and detection settings
-
-Key configuration options:
-```yaml
-model:
-  name: yolov8n.pt
-  confidence_threshold: 0.5
-  iou_threshold: 0.5
-
-anomaly_detection:
-  loitering_time_threshold: 10      # seconds
-  abandonment_time_threshold: 300   # seconds
-  unusual_movement_threshold: 2.0   # speed multiplier
-
-dashboard:
-  host: localhost
-  port: 5000
-  debug: true
-```
-
-### Input Sources
-
-- **Webcam**: Default input source (camera index 0)
-- **Video Files**: Support for AVI, MP4, MOV formats
-- **Dataset**: Avenue dataset integration for testing
-
-## 🔧 Development
-
-### Project Structure
-
-- **`main.py`**: Core surveillance system implementation
-- **`run.py`**: Application entry point and server startup
-- **`src/detection/`**: Object detection and tracking modules
-- **`src/anomalies/`**: Anomaly detection algorithms
-- **`src/dashboard/`**: Flask web application
-- **`src/utils/`**: Utility functions and helpers
+Edit `config/config.yaml` to customize:
+- Model parameters (confidence thresholds, IOU thresholds)
+- Anomaly detection settings
+- Video stream configuration
+- Dashboard settings
 
 ### Running Tests
+```bash
+python -m pytest tests/
+```
 
+## 📁 Project Structure
+
+```
+AI-Surveillance-System/
+├── config/                 # Configuration files
+├── data/                   # Data storage
+│   ├── input/             # Input video files
+│   ├── models/            # Trained models
+│   └── output/            # Output and logs
+├── notebooks/             # Jupyter notebooks for analysis
+├── src/                   # Source code
+│   ├── anomalies/         # Anomaly detection algorithms
+│   ├── dashboard/         # Web dashboard
+│   ├── detection/         # Object detection and tracking
+│   └── utils/            # Utility functions
+├── tests/                 # Unit tests
+├── main.py               # Main application logic
+├── run.py                # Application entry point
+└── requirements.txt       # Python dependencies
+```
+
+## 🔧 Configuration
+
+### Model Configuration (`config/model_config.yaml`)
+- YOLO model selection and parameters
+- Object class filtering
+- Performance optimization settings
+
+### System Configuration (`config/config.yaml`)
+- Anomaly detection thresholds
+- Video stream parameters
+- Dashboard settings
+
+## 📊 Dashboard
+
+Access the web dashboard at `http://localhost:5000` to:
+- View real-time video feed
+- Monitor detection statistics
+- Review anomaly alerts
+- Adjust system parameters
+
+## 🧪 Testing
+
+Run comprehensive tests:
 ```bash
 # Run all tests
-python -m pytest tests/ -v
+python -m pytest
 
-# Run specific test file
-python -m pytest tests/test_detection.py -v
-
-# Run with coverage
-python -m pytest tests/ --cov=src --cov-report=html
+# Run specific test modules
+python -m pytest tests/test_detection.py
+python -m pytest tests/test_anomalies.py
+python -m pytest tests/test_dashboard.py
 ```
 
-### Development Mode
+## 📈 Performance
 
-```bash
-# Enable debug mode
-export FLASK_ENV=development
-python run.py
-
-# Or modify config/config.yaml
-dashboard:
-  debug: true
-```
-
-## 📊 Performance
-
-- **Detection Speed**: 15-30 FPS on CPU, 30-60 FPS on GPU
-- **Accuracy**: 95%+ detection accuracy on standard surveillance scenarios
-- **Memory Usage**: 2-4GB RAM typical usage
-- **Storage**: Minimal disk usage (models cached in memory)
+- **Real-time Processing**: Optimized for 30+ FPS on modern hardware
+- **GPU Acceleration**: CUDA support for faster inference
+- **Memory Efficient**: Optimized memory usage for long-running sessions
 
 ## 🤝 Contributing
 
-We welcome contributions! Please see our [Contributing Guidelines](CONTRIBUTING.md) for details.
-
-### Development Setup
-
 1. Fork the repository
-2. Create a feature branch: `git checkout -b feature/amazing-feature`
-3. Make your changes and add tests
-4. Run the test suite: `python -m pytest tests/ -v`
-5. Commit your changes: `git commit -m 'Add amazing feature'`
-6. Push to the branch: `git push origin feature/amazing-feature`
-7. Open a Pull Request
+2. Create a feature branch
+3. Make your changes
+4. Add tests for new functionality
+5. Submit a pull request
 
-## 📝 License
+## 📄 License
 
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+This project is licensed under the MIT License - see the LICENSE file for details.
 
-## 🙏 Acknowledgments
+## 🆘 Support
 
-- [Ultralytics](https://github.com/ultralytics/ultralytics) for YOLOv8
-- [OpenCV](https://opencv.org/) for computer vision capabilities
-- [Flask](https://flask.palletsprojects.com/) for the web framework
-- [Avenue Dataset](http://www.cse.cuhk.edu.hk/leojia/projects/detectabnormal/dataset.html) for testing data
-
-## 📞 Support
-
-- **Issues**: [GitHub Issues](https://github.com/yourusername/ai-surveillance-system/issues)
-- **Discussions**: [GitHub Discussions](https://github.com/yourusername/ai-surveillance-system/discussions)
-- **Wiki**: [Project Wiki](https://github.com/yourusername/ai-surveillance-system/wiki)
-
-## 🔮 Roadmap
-
-- [ ] Multi-camera support
-- [ ] Cloud deployment options
-- [ ] Mobile app companion
-- [ ] Advanced analytics dashboard
-- [ ] Integration with security systems
-- [ ] Custom model training interface
-
----
-
-**Made with ❤️ for the security and surveillance community**
-
-*Star this repository if you find it useful!*
+For issues and questions:
+- Check the documentation
+- Review existing issues
+- Create a new issue with detailed information
